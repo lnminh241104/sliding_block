@@ -1,8 +1,9 @@
 # Sliding Block Simulator
 
-Install: `python -m pip install -r requirements.txt`
-Run: `python main.py`
-Tests: `python -m unittest -v`
+Install: `python -m pip install -r requirements.txt` <br>
+Run: `python main.py` <br>
+Tests: `python -m unittest -v` <br>
+Build exe: `pyinstaller --onefile --windowed --name SlidingBlock main.py` <br>
 
 Enter the physical parameters and choose a comparison variable (speed, friction or mass). Enter one comparison value different from the reference, or leave blank to disable comparison. Apply runs the main simulation and, if requested, comparison. Reset restores defaults. Replay restarts only the animation.
 
