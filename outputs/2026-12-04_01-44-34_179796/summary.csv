@@ -1,0 +1,20 @@
+Parameter,Reference
+Mass (kg),0.5
+Initial speed (m/s),4.0
+Friction coefficient,0.2
+Friction force (N),0.9800000000000001
+Initial acceleration (m/s²),-1.9600000000000002
+Stopping time (s),2.040816326530612
+Force-based distance (m),4.081632653061224
+Energy-based distance (m),4.081632653061224
+Distance agreement,PASS
+Track check,PASS
+Maximum safe speed (m/s),4.427188724235731
+Observation end (s),3.040816326530612
+Initial kinetic energy (J),4.0
+Final kinetic energy (J),0.0
+Kinetic energy decrease (J),4.0
+Work against friction (J),3.9999999999999996
+Internal energy increase (J),3.9999999999999996
+Maximum energy residual (J),8.881784197001252e-16
+Energy balance,PASS

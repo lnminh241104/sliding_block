@@ -1,0 +1,15 @@
+test_double_friction (test_main.PhysicsTests.test_double_friction) ... ok
+test_double_mass (test_main.PhysicsTests.test_double_mass) ... ok
+test_double_speed (test_main.PhysicsTests.test_double_speed) ... ok
+test_invalid_friction (test_main.PhysicsTests.test_invalid_friction) ... ok
+test_motion_and_energy (test_main.PhysicsTests.test_motion_and_energy) ... ok
+test_reference (test_main.PhysicsTests.test_reference) ... ok
+test_track_length (test_main.PhysicsTests.test_track_length) ... ok
+test_zero_friction (test_main.PhysicsTests.test_zero_friction) ... ok
+test_zero_speed (test_main.PhysicsTests.test_zero_speed) ... ok
+test_zero_speed_and_friction (test_main.PhysicsTests.test_zero_speed_and_friction) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK
