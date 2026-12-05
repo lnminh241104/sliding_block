@@ -1,5 +1,5 @@
 # Sliding Block Simulator
-
+Install python: `winget install --id Python.Python.3.14 --exact --version 3.14.10`<br>
 Install: `python -m pip install -r requirements.txt` <br>
 Run: `python main.py` <br>
 Tests: `python -m unittest -v` <br>
