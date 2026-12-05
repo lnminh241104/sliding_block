@@ -4,16 +4,19 @@ import numpy as np
 DEFAULTS = dict(m=.5, v0=4., mu=.2, g=9.8, length=5., dt=.1)
 
 def calculate(m, v0, mu, g, length):
-    # Validate the physical parameters before calculating.
-    if not all(math.isfinite(x) for x in (m, v0, mu, g, length)):
-        raise ValueError('Inputs must be finite.')
-    for value, name, positive in [(m, 'Mass', True), (g, 'Gravity', True),
-                                  (v0, 'Speed', False), (mu, 'Friction', False),
-                                  (length, 'Track length', False)]:
-        if value < 0 or (positive and value == 0):
-            raise ValueError(name + (' must be positive.' if positive else ' cannot be negative.'))
-    # Kinetic friction acts only while the block is moving.
-    force = mu * m * g if v0 > 0 else 0.0
+    for value in (m, v0, mu, g, length):
+        if not math.isfinite(value):
+            raise ValueError('Inputs must be finite.')
+    if m <= 0:
+        raise ValueError('Mass must be positive.')
+    if g <= 0:
+        raise ValueError('Gravity must be positive.')
+    if v0 < 0 or mu < 0 or length < 0:
+        raise ValueError('Speed, friction and track length cannot be negative.')
+
+    force = mu * m * g
+    if v0 == 0:
+        force = 0.0
     ke0 = 0.5 * m * v0**2
     # Handle rest first to avoid division by zero.
     if v0 == 0:
@@ -24,10 +27,16 @@ def calculate(m, v0, mu, g, length):
         t_stop = v0 / (mu * g)
         d_stop = v0**2 / (2 * mu * g)
         d_energy = ke0 / force
-    return dict(force=force, acceleration=-force/m,
-                t_stop=t_stop, d_stop=d_stop, d_energy=d_energy,
-                ke0=ke0, passed=d_stop <= length,
-                v_max=math.sqrt(2 * mu * g * length))
+    return {
+        'force': force,
+        'acceleration': -force / m,
+        't_stop': t_stop,
+        'd_stop': d_stop,
+        'd_energy': d_energy,
+        'ke0': ke0,
+        'passed': d_stop <= length,
+        'v_max': math.sqrt(2 * mu * g * length)
+    }
 
 
 def motion(t, m, v0, mu, g, result):
@@ -63,26 +72,14 @@ def format_value(value, unit):
     return 'No stop' if math.isinf(value) else f'{value:.3f} {unit}'
 
 
-def parse_list(text):
-    values = [float(item.strip()) for item in text.split(',')]
-    if len(values) > 20 or any(not math.isfinite(v) or v < 0 for v in values):
-        raise ValueError('Use up to 20 finite, non-negative values per list.')
-    return values
-
-
-def compare_settings(m, speeds, frictions, g, length):
-    rows = []
-    for speed in speeds:
-        for mu in frictions:
-            r = calculate(m, speed, mu, g, length)
-            rows.append((speed, mu, r['force'], r['t_stop'], r['d_stop'], r['ke0'],
-                         r['ke0'] if mu > 0 else 0.0, 'PASS' if r['passed'] else 'FAIL'))
-    return rows
-
-
 def prepare_simulation(settings):
     # Calculate and validate before opening any plot windows.
-    m, v0, mu, g, length, dt = (settings[k] for k in DEFAULTS)
+    m = settings["m"]
+    v0 = settings["v0"]
+    mu = settings["mu"]
+    g = settings["g"]
+    length = settings["length"]
+    dt = settings["dt"]
     r = calculate(m, v0, mu, g, length)
     end_time = observation_time(r) + (1 if math.isfinite(r['t_stop']) else 0)
     settings['end_time'] = end_time
@@ -135,13 +132,17 @@ def comparison_cases(settings, variable, values):
         raise ValueError('Exactly two distinct cases are required, starting with the reference.')
     cases = []
     for value in values:
-        s = {k: settings[k] for k in DEFAULTS}
+        s = settings.copy()
         s[variable] = value
-        r = calculate(*(s[k] for k in ('m','v0','mu','g','length')))
+        r = calculate(s['m'], s['v0'], s['mu'], s['g'], s['length'])
         cases.append((s, r))
     end = max(observation_time(r) for s,r in cases) + 1
     # Use the requested time interval for both histories.
-    return [(s,r,simulate(s['m'],s['v0'],s['mu'],s['g'],s['length'],end,s['dt'],r)) for s,r in cases]
+    simulations = []
+    for s, r in cases:
+        data = simulate(s['m'], s['v0'], s['mu'], s['g'], s['length'], end, s['dt'], r)
+        simulations.append((s, r, data))
+    return simulations
 
 if __name__ == "__main__":
     main()

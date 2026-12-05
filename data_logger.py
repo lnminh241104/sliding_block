@@ -46,15 +46,35 @@ def save_run(settings, cases, variable, root='outputs'):
     out = Path(root) / stamp.strftime('%Y-%m-%d_%H-%M-%S_%f')
     out.mkdir(parents=True, exist_ok=False)
     names = ['Reference', 'Comparison'][:len(cases)]
-    saved = dict(settings, run_time=stamp.isoformat(),
-                 observation_end=float(cases[0][2][0][-1]),
-                 comparison={'parameter': variable, 'value': cases[1][0][variable]} if len(cases)==2 else None)
-    (out/'settings.json').write_text(json.dumps(saved, indent=4, allow_nan=False), encoding='utf-8')
-    summaries = [summary_values(s,r,d) for s,r,d in cases]
-    write_csv(out/'summary.csv', ['Parameter', *names],
-              ([key, *(s[key] for s in summaries)] for key in summaries[0]))
-    # Store both histories in one CSV, with a case label on every row.
-    write_csv(out/'simulation.csv', ['Case','Time (s)','Position (m)','Speed (m/s)',
-              'Kinetic energy (J)','Dissipated energy (J)','Residual (J)'],
-              ((name, *row) for name, (_,_,data) in zip(names,cases) for row in zip(*data)))
+    saved = settings.copy()
+    saved['run_time'] = stamp.isoformat()
+    saved['observation_end'] = float(cases[0][2][0][-1])
+    saved['comparison'] = None
+    if len(cases) == 2:
+        saved['comparison'] = {'parameter': variable, 'value': cases[1][0][variable]}
+
+    with (out / 'settings.json').open('w', encoding='utf-8') as file:
+        json.dump(saved, file, indent=4, allow_nan=False)
+
+    summaries = []
+    for case_settings, result, data in cases:
+        summaries.append(summary_values(case_settings, result, data))
+
+    rows = []
+    for key in summaries[0]:
+        row = [key]
+        for summary in summaries:
+            row.append(summary[key])
+        rows.append(row)
+    write_csv(out / 'summary.csv', ['Parameter'] + names, rows)
+
+    # Both cases share one CSV file.
+    with (out / 'simulation.csv').open('w', newline='', encoding='utf-8') as file:
+        writer = csv.writer(file)
+        writer.writerow(['Case', 'Time (s)', 'Position (m)', 'Speed (m/s)',
+                         'Kinetic energy (J)', 'Dissipated energy (J)', 'Residual (J)'])
+        for name, case in zip(names, cases):
+            data = case[2]
+            for sample in zip(*data):
+                writer.writerow([name] + list(sample))
     return out

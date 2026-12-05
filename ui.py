@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 import math
 import numpy as np
-from main import DEFAULTS, prepare_simulation, comparison_values, comparison_cases, format_value
+from main import DEFAULTS, comparison_values, comparison_cases, format_value
 from data_logger import save_run
 from visualization import show_graphs, animate_motion
 
@@ -85,11 +85,13 @@ def launch():
     def apply():
         nonlocal animation
         try:
-            settings = {key: float(entry.get()) for key, entry in entries.items()}
-            r, data = prepare_simulation(settings)
+            settings = {}
+            for key, entry in entries.items():
+                settings[key] = float(entry.get())
             variable = modes[mode.get()]
             values = comparison_values(settings, variable, values_entry.get())
             cases = comparison_cases(settings, variable, values)
+            settings["end_time"] = float(cases[0][2][0][-1])
             out = save_run(settings, cases, variable)
             clear_plots()
             results.set("Simulation saved. See Summary for results.")

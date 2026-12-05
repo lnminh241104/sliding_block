@@ -59,14 +59,16 @@ def motion_scene(cases, variable):
     ax = fig.add_subplot()
     ax.set(xlim=(-width,extent+width),ylim=(-.65,len(cases)-.25),xlabel='Position (m)',yticks=[])
     ax.axvline(length,color='red',linestyle='--',label='Track limit')
-    blocks=[]; labels=[]
+    blocks = []
+    labels = []
     for i,(s,r,d) in enumerate(cases):
         y=len(cases)-1-i
         color=f'C{i%10}'
         ax.plot([0,length],[y,y],color='gray',lw=3)
         ax.plot([length,extent],[y,y],color='gray',ls=':',lw=1)
         block=Rectangle((-width/2,y),width,.22,color=color)
-        ax.add_patch(block); blocks.append(block)
+        ax.add_patch(block)
+        blocks.append(block)
         labels.append(ax.text(.01,y+.28,'',transform=ax.get_yaxis_transform(),fontsize=8,color=color))
     ax.legend(loc='lower right',fontsize=8)
     def update(i):
@@ -74,7 +76,8 @@ def motion_scene(cases, variable):
             x,v,ke,loss,_=h
             blocks[j].set_x(x[i]-width/2)
             status='Stopped' if clock[i]>=r['t_stop'] else 'Sliding'
-            if x[i]>length: status+=' / beyond track'
+            if x[i] > length:
+                status += ' / beyond track'
             label = case_label(s,variable,j) if len(cases)>1 else 'Simulation'
             labels[j].set_text(f'{label} | x={x[i]:.2f} m | v={v[i]:.2f} m/s | {status}')
         ax.set_title(f'Motion — simulation time {clock[i]:.2f} s')
@@ -91,23 +94,32 @@ def export_video(cases, variable, out):
     writer=FFMpegWriter(fps=25,codec='h264',extra_args=['-pix_fmt','yuv420p'])
     with writer.saving(fig,str(path),dpi=90):
         for i in range(len(clock)):
-            update(i); writer.grab_frame()
+            update(i)
+            writer.grab_frame()
     return path
 
 
 def animate_motion(parent,cases,variable,out):
     fig,clock,update=motion_scene(cases,variable)
-    controls=ttk.Frame(parent); controls.pack(side='bottom',fill='x')
+    controls = ttk.Frame(parent)
+    controls.pack(side='bottom', fill='x')
     canvas=embed_figure(parent,fig)
     timer=canvas.new_timer(interval=40)
     frame=0
     def advance():
         nonlocal frame
-        frame+=1; update(frame); canvas.draw()
-        if frame>=len(clock)-1: timer.stop()
+        frame += 1
+        update(frame)
+        canvas.draw()
+        if frame >= len(clock) - 1:
+            timer.stop()
     def replay():
         nonlocal frame
-        timer.stop(); frame=0; update(frame); canvas.draw(); timer.start()
+        timer.stop()
+        frame = 0
+        update(frame)
+        canvas.draw()
+        timer.start()
     def video():
         try:
             path=export_video(cases,variable,out)
