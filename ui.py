@@ -51,7 +51,7 @@ def launch():
     root = tk.Tk()
     root.title("Sliding Block Simulator")
     root.geometry("1150x800")
-    panel = ttk.Frame(root, padding=12)
+    panel = ttk.Frame(root)
     panel.pack(side="left", fill="y")
     entries = create_inputs(panel)
     results = tk.StringVar(value="Enter parameters and click Apply.")

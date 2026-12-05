@@ -1,4 +1,3 @@
-"""Physics formula tests. Run: python -m unittest -v"""
 import unittest
 import math
 import numpy as np

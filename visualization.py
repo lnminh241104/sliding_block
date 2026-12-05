@@ -1,4 +1,3 @@
-"""Shared comparison plots, replayable motion and optional MP4 export."""
 import math
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -85,20 +84,6 @@ def motion_scene(cases, variable):
     return fig,clock,update
 
 
-def export_video(cases, variable, out):
-    if not writers.is_available('ffmpeg'):
-        raise RuntimeError('MP4 export requires FFmpeg installed and available on PATH.')
-    fig,clock,update=motion_scene(cases,variable)
-    FigureCanvasAgg(fig)
-    path=out/('motion_comparison.mp4' if len(cases)>1 else 'motion.mp4')
-    writer=FFMpegWriter(fps=25,codec='h264',extra_args=['-pix_fmt','yuv420p'])
-    with writer.saving(fig,str(path),dpi=90):
-        for i in range(len(clock)):
-            update(i)
-            writer.grab_frame()
-    return path
-
-
 def animate_motion(parent,cases,variable,out):
     fig,clock,update=motion_scene(cases,variable)
     controls = ttk.Frame(parent)
@@ -120,16 +105,9 @@ def animate_motion(parent,cases,variable,out):
         update(frame)
         canvas.draw()
         timer.start()
-    def video():
-        try:
-            path=export_video(cases,variable,out)
-            messagebox.showinfo('Video saved',str(path.resolve()),parent=parent)
-        except (RuntimeError,OSError,ValueError) as error:
-            messagebox.showerror('Video export',str(error),parent=parent)
     timer.add_callback(advance)
     ttk.Button(controls,text='Replay',command=replay).pack(side='left')
     ttk.Button(controls,text='Pause',command=timer.stop).pack(side='left')
-    ttk.Button(controls,text='Export MP4',command=video).pack(side='left')
     ttk.Label(controls,text='Playback may be time-scaled').pack(side='right')
     replay()
     return timer,controls

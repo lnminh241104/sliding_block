@@ -1,16 +1,12 @@
-"""Save one complete simulation per successful Apply."""
-import csv
 import json
 import math
 from datetime import datetime
 from pathlib import Path
 
 
-def write_csv(path, header, rows):
-    with path.open('w', newline='', encoding='utf-8') as f:
-        writer = csv.writer(f)
-        writer.writerow(header)
-        writer.writerows(rows)
+def write_json(path, data):
+    with path.open('w', encoding='utf-8') as file:
+        json.dump(data, file, indent=4, allow_nan=False)
 
 
 def summary_values(settings, result, data):
@@ -53,28 +49,25 @@ def save_run(settings, cases, variable, root='outputs'):
     if len(cases) == 2:
         saved['comparison'] = {'parameter': variable, 'value': cases[1][0][variable]}
 
-    with (out / 'settings.json').open('w', encoding='utf-8') as file:
-        json.dump(saved, file, indent=4, allow_nan=False)
+    write_json(out / 'settings.json', saved)
 
-    summaries = []
-    for case_settings, result, data in cases:
-        summaries.append(summary_values(case_settings, result, data))
+    summaries = {}
+    simulation = {}
 
-    rows = []
-    for key in summaries[0]:
-        row = [key]
-        for summary in summaries:
-            row.append(summary[key])
-        rows.append(row)
-    write_csv(out / 'summary.csv', ['Parameter'] + names, rows)
+    for name, case in zip(names, cases):
+        case_settings, result, data = case
+        summaries[name] = summary_values(case_settings, result, data)
 
-    # Both cases share one CSV file.
-    with (out / 'simulation.csv').open('w', newline='', encoding='utf-8') as file:
-        writer = csv.writer(file)
-        writer.writerow(['Case', 'Time (s)', 'Position (m)', 'Speed (m/s)',
-                         'Kinetic energy (J)', 'Dissipated energy (J)', 'Residual (J)'])
-        for name, case in zip(names, cases):
-            data = case[2]
-            for sample in zip(*data):
-                writer.writerow([name] + list(sample))
+        t, x, v, ke, loss, residual = data
+        simulation[name] = {
+            'time': t.tolist(),
+            'position': x.tolist(),
+            'speed': v.tolist(),
+            'kinetic_energy': ke.tolist(),
+            'dissipated_energy': loss.tolist(),
+            'residual': residual.tolist()
+        }
+
+    write_json(out / 'summary.json', summaries)
+    write_json(out / 'simulation.json', simulation)
     return out
